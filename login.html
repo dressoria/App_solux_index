@@ -351,8 +351,7 @@ body { display: flex; flex-direction: column; background: var(--bg-alt); }
 
       <!-- Tabs -->
       <div class="auth-tabs" role="tablist">
-        <button class="auth-tab active" id="tab-login"    onclick="showTab('login')"   role="tab">Iniciar sesión</button>
-        <button class="auth-tab"        id="tab-register" onclick="showTab('register')" role="tab">Crear cuenta</button>
+        <button class="auth-tab active" id="tab-login" role="tab">Iniciar sesión</button>
       </div>
 
       <!-- Alert -->
@@ -364,9 +363,6 @@ body { display: flex; flex-direction: column; background: var(--bg-alt); }
           <div class="auth-heading">
             <h2>Bienvenido de vuelta</h2>
             <p>Ingresa tus credenciales para acceder a tu panel.</p>
-          </div>
-          <div class="demo-hint">
-            <strong>Cuenta demo:</strong> demo@flash.com &nbsp;·&nbsp; contraseña: demo123
           </div>
           <div class="form-group">
             <label class="form-label" for="login-email">Email</label>
@@ -402,61 +398,10 @@ body { display: flex; flex-direction: column; background: var(--bg-alt); }
         </div>
       </div>
 
-      <!-- ── REGISTER PANEL ── -->
-      <div id="panel-register" style="display:none;">
-        <div class="auth-fields">
-          <div class="auth-heading">
-            <h2>Crea tu cuenta</h2>
-            <p>Completa el formulario para acceder a Solux.</p>
-          </div>
-          <div class="form-row-2">
-            <div class="form-group">
-              <label class="form-label" for="reg-nombre">Nombre</label>
-              <input id="reg-nombre" type="text" class="form-input" placeholder="María" autocomplete="given-name">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="reg-apellido">Apellido</label>
-              <input id="reg-apellido" type="text" class="form-input" placeholder="García" autocomplete="family-name">
-            </div>
-          </div>
-          <span class="form-error" id="err-reg-name"></span>
-          <div class="form-group">
-            <label class="form-label" for="reg-email">Email</label>
-            <div class="input-wrap">
-              <span class="input-icon">📧</span>
-              <input id="reg-email" type="email" class="form-input" placeholder="tu@email.com" autocomplete="email">
-            </div>
-            <span class="form-error" id="err-reg-email"></span>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="reg-pass">Contraseña</label>
-            <div class="input-wrap">
-              <span class="input-icon">🔒</span>
-              <input id="reg-pass" type="password" class="form-input" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
-              <button class="input-toggle" type="button" onclick="toggleVis('reg-pass',this)">👁️</button>
-            </div>
-            <span class="form-hint">Mínimo 6 caracteres</span>
-            <span class="form-error" id="err-reg-pass"></span>
-          </div>
-          <label style="display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--text-3);cursor:pointer;line-height:1.5;">
-            <input type="checkbox" id="reg-terms" style="accent-color:var(--blue);margin-top:2px;flex-shrink:0;">
-            Acepto los <a href="#" style="color:var(--blue);font-weight:600;margin:0 3px;">Términos de servicio</a> y la <a href="#" style="color:var(--blue);font-weight:600;margin:0 3px;">Política de privacidad</a>
-          </label>
-          <span class="form-error" id="err-reg-terms"></span>
-          <button class="btn-submit" id="btn-register" onclick="doRegister()">
-            <span id="reg-txt">Crear cuenta</span>
-          </button>
-        </div>
-        <div class="success-panel" id="reg-success">
-          <div class="s-icon">🎉</div>
-          <h3>¡Cuenta creada!</h3>
-          <p>Cuenta creada en Solux. Redirigiendo...</p>
-        </div>
-      </div>
 
       <p class="auth-footnote">
-        Al continuar aceptas nuestros <a href="#">Términos</a> y <a href="#">Política de privacidad</a>.<br>
-        Solux © 2026 · Precios con IVA incluido (Ecuador)
+        Panel de administración · Acceso restringido<br>
+        Solux © 2026 · <a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Términos</a>
       </p>
     </div>
   </div>
@@ -465,20 +410,11 @@ body { display: flex; flex-direction: column; background: var(--bg-alt); }
 <script src="js/auth.js"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   Login & Register — Solux
+   Login — Solux
    Llama a la API REST en el servidor Express.
    ══════════════════════════════════════════════════════════════ */
 
 /* ── UI helpers ────────────────────────────────────────────── */
-function showTab(tab) {
-  document.getElementById('panel-login').style.display    = tab === 'login'    ? 'block' : 'none';
-  document.getElementById('panel-register').style.display = tab === 'register' ? 'block' : 'none';
-  document.getElementById('tab-login').classList.toggle('active',    tab === 'login');
-  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
-  hideAlert();
-  clearErrors();
-}
-
 function showAlert(type, msg) {
   const el = document.getElementById('auth-alert');
   el.className = 'auth-alert show ' + type;
@@ -544,45 +480,11 @@ async function doLogin() {
   }
 }
 
-/* ── Register ───────────────────────────────────────────────── */
-async function doRegister() {
-  clearErrors();
-  hideAlert();
-  const nombre   = document.getElementById('reg-nombre').value.trim();
-  const apellido = document.getElementById('reg-apellido').value.trim();
-  const email    = document.getElementById('reg-email').value.trim();
-  const pass     = document.getElementById('reg-pass').value;
-  const terms    = document.getElementById('reg-terms').checked;
-  let ok = true;
-
-  if (!nombre || !apellido) {
-    document.getElementById('err-reg-name').textContent = 'Escribe tu nombre y apellido.';
-    ok = false;
-  }
-  if (!email) { fieldErr('reg-email','err-reg-email','El email es obligatorio.'); ok = false; }
-  if (pass.length < 6) { fieldErr('reg-pass','err-reg-pass','Mínimo 6 caracteres.'); ok = false; }
-  if (!terms) { document.getElementById('err-reg-terms').textContent = 'Debes aceptar los términos.'; ok = false; }
-  if (!ok) return;
-
-  setLoading('btn-register','reg-txt', true);
-
-  const fullName = nombre + ' ' + apellido;
-  const result   = await AUTH.register(fullName, email, pass);
-
-  if (result.success) {
-    showSuccess('reg-success', 'panel-register');
-    setTimeout(() => { window.location.href = '/dashboard.html'; }, 1500);
-  } else {
-    setLoading('btn-register','reg-txt', false, 'Crear cuenta');
-    showAlert('error', result.error || 'Error al registrarse.');
-  }
-}
-
 /* ── Enter key ───────────────────────────────────────────────── */
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
-  const isLogin = document.getElementById('panel-login').style.display !== 'none';
-  if (isLogin) doLogin(); else doRegister();
+  doLogin();
+}
 });
 
 /* ── Check if server is running ────────────────────────────── */

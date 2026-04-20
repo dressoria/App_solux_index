@@ -123,7 +123,8 @@ const AUTH = {
     const ctaBtn    = document.querySelector('[data-auth="cta-btn"]');
 
     if (user) {
-      const first = user.name.split(' ')[0];
+      const displayName = user.nombre || user.name || user.email || 'Panel';
+      const first = displayName.split(' ')[0];
       if (loginBtn) {
         loginBtn.textContent = first;
         loginBtn.href        = '/dashboard.html';
