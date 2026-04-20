@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APP Solux — Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+html, body { height: 100%; overflow: hidden; }
+
+/* ── TOP BAR ── */
+.topbar {
+  height: 56px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  flex-shrink: 0;
+}
+.topbar-left  { display: flex; align-items: center; gap: 14px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.topbar-logo  { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.04em; color: var(--text); text-decoration: none; }
+.topbar-logo-mark { width: 28px; height: 28px; background: var(--g-brand); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.mobile-toggle { display: none; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text); padding: 4px; }
+@media (max-width: 768px) { .mobile-toggle { display: block; } }
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 4px 12px 4px 5px;
+}
+.chip-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.plan-chip {
+  background: rgba(79,142,247,0.1);
+  color: var(--blue);
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+}
+
+/* ── APP WRAP ── */
+.app-wrap {
+  display: flex;
+  height: calc(100vh - 56px);
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 56px; left: 0;
+    height: calc(100vh - 56px);
+    z-index: 300;
+    transform: translateX(-100%);
+    transition: transform 0.28s var(--ease);
+    box-shadow: var(--s-lg);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.28);
+  z-index: 299;
+}
+.sidebar-overlay.on { display: block; }
+
+.s-section { padding: 10px; }
+.s-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-4);
+  padding: 6px 12px 4px;
+}
+.s-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  margin-bottom: 1px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  text-decoration: none;
+}
+.s-item:hover { background: var(--bg-alt); color: var(--text); }
+.s-item.active { background: rgba(79,142,247,0.1); color: var(--blue); font-weight: 600; }
+.s-item .ico { font-size: 16px; width: 18px; text-align: center; flex-shrink: 0; }
+.s-badge {
+  margin-left: auto;
+  background: var(--blue);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 100px;
+}
+.s-spacer { flex: 1; }
+.s-footer { padding: 10px; border-top: 1px solid var(--border); }
+
+/* ── MAIN CONTENT ── */
+.main { flex: 1; overflow-y: auto; background: var(--bg-alt); }
+.main-inner { padding: 28px 28px 40px; max-width: 1080px; }
+@media (max-width: 640px) { .main-inner { padding: 20px 16px; } }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.page-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.page-header .sub { font-size: 14px; color: var(--text-3); margin-top: 3px; }
+
+/* ── STATS GRID ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+@media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
+
+.sc {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  transition: box-shadow 0.2s;
+}
+.sc:hover { box-shadow: var(--s-md); }
+.sc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.sc-label { font-size: 13px; font-weight: 600; color: var(--text-3); }
+.sc-icon  { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.sc-num   { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); line-height: 1; margin-bottom: 5px; }
+.sc-change { font-size: 12px; font-weight: 600; }
+.up   { color: var(--green); }
+.down { color: #ff3b30; }
+
+/* ── CONTENT GRID ── */
+.content-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 900px) { .content-grid { grid-template-columns: 1fr; } }
+
+/* ── PANEL ── */
+.panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-title { font-size: 14px; font-weight: 700; }
+
+/* Table */
+.dtable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dtable th {
+  padding: 9px 14px;
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-4);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+}
+.dtable td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
+.dtable tr:last-child td { border-bottom: none; }
+.dtable tr:hover td { background: rgba(0,0,0,0.015); }
+.td-name   { font-weight: 600; color: var(--text); }
+.td-sub    { font-size: 11px; color: var(--text-4); display: block; }
+.chan-tag  { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 100px; background: var(--bg-alt); color: var(--text-3); }
+.status-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.status-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+.st-active::before  { background: var(--green); }
+.st-pending::before { background: var(--orange); }
+.st-closed::before  { background: var(--text-4); }
+
+/* Quick Actions */
+.qa-list { display: flex; flex-direction: column; gap: 6px; padding: 14px; }
+.qa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-alt);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.12s;
+  text-decoration: none;
+  color: var(--text);
+}
+.qa:hover { background: #ebebf0; transform: translateX(2px); }
+.qa .qa-ico { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.qa h4 { font-size: 13px; font-weight: 600; margin-bottom: 1px; }
+.qa p  { font-size: 11px; color: var(--text-3); }
+.qa .arr { margin-left: auto; color: var(--text-4); }
+
+/* Usage bars */
+.usage-wrap { padding: 14px 18px; }
+.usage-row { margin-bottom: 14px; }
+.usage-lbl { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+.usage-lbl span:first-child { font-weight: 600; color: var(--text); }
+.usage-lbl span:last-child  { color: var(--text-3); }
+.ubar { height: 5px; background: var(--bg-alt); border-radius: 100px; overflow: hidden; }
+.ubar-fill { height: 100%; background: var(--g-brand); border-radius: 100px; transition: width 1.2s cubic-bezier(0.2,0,0,1); }
+.ubar-fill.warn { background: linear-gradient(90deg,#ff9933,#c850c0); }
+
+/* Upgrade banner */
+.upgrade-box {
+  background: linear-gradient(135deg,#0d0f1a,#161929);
+  border: 1px solid var(--dark-border);
+  border-radius: var(--r-md);
+  padding: 18px;
+  margin: 14px 18px;
+  text-align: center;
+}
+.upgrade-box h4 { font-size: 14px; font-weight: 700; color: var(--dark-text); margin-bottom: 5px; }
+.upgrade-box p  { font-size: 12px; color: var(--dark-muted); margin-bottom: 12px; }
+
+/* Activity list */
+.activity-list { display: flex; flex-direction: column; }
+.ac-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.ac-item:last-child { border-bottom: none; }
+.ac-item:hover { background: var(--bg-alt); }
+.ac-ico { font-size: 18px; flex-shrink: 0; }
+.ac-text p   { font-size: 13px; color: var(--text-2); line-height: 1.45; }
+.ac-time { font-size: 11px; color: var(--text-4); margin-top: 2px; }
+.ac-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 100px; white-space: nowrap; margin-left: auto; flex-shrink: 0; }
+.ab-g { background: rgba(0,210,160,0.1); color: var(--green); }
+.ab-b { background: rgba(79,142,247,0.1); color: var(--blue); }
+.ab-o { background: rgba(255,153,51,0.12); color: var(--orange); }
+
+/* Loading overlay */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 9999;
+  transition: opacity 0.4s;
+}
+.loading-overlay.hidden { opacity: 0; pointer-events: none; }
+.loading-spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border-2);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-logo { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.loading-logo-mark { width: 32px; height: 32px; background: var(--g-brand); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.loading-sub { font-size: 14px; color: var(--text-3); }
+</style>
+</head>
+<body>
+
+<!-- Loading overlay (mostrado hasta verificar auth) -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-logo"><div class="loading-logo-mark">⚡</div>Solux</div>
+  <div class="loading-spinner"></div>
+  <p class="loading-sub">Verificando sesión...</p>
+</div>
+
+<!-- Sidebar overlay mobile -->
+<div class="sidebar-overlay" id="s-overlay" onclick="closeSidebar()"></div>
+
+<!-- ═══ TOP BAR ═══ -->
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+    <a class="topbar-logo" href="index.html"><div class="topbar-logo-mark">⚡</div>Solux</a>
+  </div>
+  <div class="topbar-right">
+    <span class="plan-chip" id="top-plan">Free</span>
+    <div class="user-chip">
+      <div class="avatar avatar-sm" id="top-avatar" style="background:var(--g-brand);">U</div>
+      <span class="chip-name" id="top-name">…</span>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="doLogout()">Salir</button>
+  </div>
+</div>
+
+<div class="app-wrap">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="s-section">
+      <div class="s-label">Principal</div>
+      <a class="s-item active" href="#"><span class="ico">🏠</span>Resumen</a>
+      <a class="s-item" href="#"><span class="ico">💬</span>Conversaciones<span class="s-badge">12</span></a>
+      <a class="s-item" href="#"><span class="ico">⚡</span>Flujos</a>
+      <a class="s-item" href="#"><span class="ico">👥</span>Contactos</a>
+    </div>
+    <div class="s-section" style="border-top:1px solid var(--border);">
+      <div class="s-label">Canales</div>
+      <a class="s-item" href="#"><span class="ico">📸</span>Instagram</a>
+      <a class="s-item" href="#"><span class="ico">💬</span>WhatsApp</a>
+      <a class="s-item" href="#"><span class="ico">💙</span>Messenger</a>
+    </div>
+    <div class="s-section" style="border-top:1px solid var(--border);">
+      <div class="s-label">Herramientas</div>
+      <a class="s-item" href="#"><span class="ico">📊</span>Analíticas</a>
+      <a class="s-item" href="#"><span class="ico">🔗</span>Integraciones</a>
+      <a class="s-item" href="planes.html"><span class="ico">💳</span>Planes y precios</a>
+      <a class="s-item" href="#"><span class="ico">⚙️</span>Configuración</a>
+    </div>
+    <div class="s-spacer"></div>
+    <div class="s-footer">
+      <div style="font-size:12px;color:var(--text-4);padding:4px 12px 8px;">
+        Sesión de <strong id="sidebar-email">…</strong>
+      </div>
+      <button class="s-item" onclick="doLogout()"><span class="ico">👋</span>Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+    <div class="main-inner">
+
+      <!-- Header -->
+      <div class="page-header a-up-1">
+        <div>
+          <h1 id="welcome">Buen día 👋</h1>
+          <p class="sub">Aquí tienes el resumen de tu actividad.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="#" class="btn btn-ghost btn-sm">📋 Plantillas</a>
+          <a href="#" class="btn btn-gradient btn-sm">+ Nuevo flujo</a>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid a-up-2">
+        <div class="sc">
+          <div class="sc-top"><span class="sc-label">Conversaciones</span><div class="sc-icon ib-blue">💬</div></div>
+          <div class="sc-num" data-count="248">0</div>
+          <div class="sc-change up">↑ 18% vs ayer</div>
+        </div>
+        <div class="sc">
+          <div class="sc-top"><span class="sc-label">Leads capturados</span><div class="sc-icon ib-green">🎯</div></div>
+          <div class="sc-num" data-count="64">0</div>
+          <div class="sc-change up">↑ 24% vs ayer</div>
+        </div>
+        <div class="sc">
+          <div class="sc-top"><span class="sc-label">Flujos activos</span><div class="sc-icon ib-purple">⚡</div></div>
+          <div class="sc-num" data-count="7">0</div>
+          <div class="sc-change up">↑ 1 nuevo hoy</div>
+        </div>
+        <div class="sc">
+          <div class="sc-top"><span class="sc-label">Conversión</span><div class="sc-icon ib-orange">📈</div></div>
+          <div class="sc-num" data-count="32" data-suffix="%">0</div>
+          <div class="sc-change up">↑ 5% vs semana</div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-grid">
+
+        <!-- Conversations table -->
+        <div class="panel a-up-3">
+          <div class="panel-head">
+            <span class="panel-title">Conversaciones recientes</span>
+            <a href="#" class="btn btn-ghost btn-sm">Ver todas →</a>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="dtable">
+              <thead>
+                <tr>
+                  <th>Contacto</th>
+                  <th>Canal</th>
+                  <th>Estado</th>
+                  <th>Hace</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="td-name">María García</span><span class="td-sub">maria@gmail.com</span></td>
+                  <td><span class="chan-tag">📸 Instagram</span></td>
+                  <td><span class="status-dot st-active">Activa</span></td>
+                  <td>2 min</td>
+                </tr>
+                <tr>
+                  <td><span class="td-name">Carlos Ruiz</span><span class="td-sub">+593 99 123 4567</span></td>
+                  <td><span class="chan-tag">💬 WhatsApp</span></td>
+                  <td><span class="status-dot st-pending">Pendiente</span></td>
+                  <td>9 min</td>
+                </tr>
+                <tr>
+                  <td><span class="td-name">Ana Martínez</span><span class="td-sub">ana@hotmail.com</span></td>
+                  <td><span class="chan-tag">💙 Messenger</span></td>
+                  <td><span class="status-dot st-active">Activa</span></td>
+                  <td>17 min</td>
+                </tr>
+                <tr>
+                  <td><span class="td-name">Roberto Méndez</span><span class="td-sub">rob@empresa.ec</span></td>
+                  <td><span class="chan-tag">📸 Instagram</span></td>
+                  <td><span class="status-dot st-closed">Cerrada</span></td>
+                  <td>1 h</td>
+                </tr>
+                <tr>
+                  <td><span class="td-name">Laura Torres</span><span class="td-sub">+593 98 765 4321</span></td>
+                  <td><span class="chan-tag">💬 WhatsApp</span></td>
+                  <td><span class="status-dot st-active">Activa</span></td>
+                  <td>2 h</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+
+          <!-- Quick actions -->
+          <div class="panel a-up-3">
+            <div class="panel-head"><span class="panel-title">Acciones rápidas</span></div>
+            <div class="qa-list">
+              <a class="qa" href="#"><div class="qa-ico ib-blue">⚡</div><div><h4>Crear flujo</h4><p>Nueva automatización</p></div><span class="arr">›</span></a>
+              <a class="qa" href="#"><div class="qa-ico ib-green">👥</div><div><h4>Importar contactos</h4><p>Desde CSV o CRM</p></div><span class="arr">›</span></a>
+              <a class="qa" href="#"><div class="qa-ico ib-purple">📋</div><div><h4>Plantillas</h4><p>Listas para activar</p></div><span class="arr">›</span></a>
+              <a class="qa" href="planes.html"><div class="qa-ico ib-orange">💳</div><div><h4>Ver planes</h4><p>Mejora tu suscripción</p></div><span class="arr">›</span></a>
+            </div>
+          </div>
+
+          <!-- Plan usage -->
+          <div class="panel a-up-4">
+            <div class="panel-head">
+              <span class="panel-title">Uso del plan</span>
+              <span class="plan-chip" id="plan-badge">Free</span>
+            </div>
+            <div class="usage-wrap">
+              <div class="usage-row">
+                <div class="usage-lbl"><span>Contactos</span><span id="contacts-lbl">423 / 500</span></div>
+                <div class="ubar"><div class="ubar-fill warn" id="contacts-bar" style="width:0%"></div></div>
+              </div>
+              <div class="usage-row">
+                <div class="usage-lbl"><span>Mensajes este mes</span><span id="msgs-lbl">781 / 1,000</span></div>
+                <div class="ubar"><div class="ubar-fill" id="msgs-bar" style="width:0%;background:linear-gradient(90deg,#7c5cfc,#c850c0)"></div></div>
+              </div>
+            </div>
+            <div class="upgrade-box" id="upgrade-box">
+              <h4>✨ Mejora a Pro — $28/mes</h4>
+              <p>Desbloquea la IA, todos los canales y hasta 25,000 contactos. IVA incluido.</p>
+              <a href="planes.html" class="btn btn-gradient btn-sm btn-full">Ver planes →</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Activity feed -->
+      <div class="panel a-up-4" style="margin-bottom:16px;">
+        <div class="panel-head">
+          <span class="panel-title">Actividad reciente</span>
+          <button class="btn btn-ghost btn-sm">Ver todo</button>
+        </div>
+        <div class="activity-list">
+          <div class="ac-item">
+            <span class="ac-ico">⚡</span>
+            <div class="ac-text"><p>El flujo <strong>"Bienvenida Instagram"</strong> se activó 14 veces</p><div class="ac-time">Hace 5 minutos</div></div>
+            <span class="ac-badge ab-g">+14 chats</span>
+          </div>
+          <div class="ac-item">
+            <span class="ac-ico">🎯</span>
+            <div class="ac-text"><p>Nuevo lead: <strong>laura@empresa.ec</strong> via WhatsApp</p><div class="ac-time">Hace 12 minutos</div></div>
+            <span class="ac-badge ab-b">Lead</span>
+          </div>
+          <div class="ac-item">
+            <span class="ac-ico">📸</span>
+            <div class="ac-text"><p>Instagram conectado correctamente a tu cuenta</p><div class="ac-time">Hace 1 hora</div></div>
+            <span class="ac-badge ab-g">Conectado</span>
+          </div>
+          <div class="ac-item">
+            <span class="ac-ico">⚠️</span>
+            <div class="ac-text"><p>El flujo <strong>"Carrito Abandonado"</strong> tiene un error en nodo 3</p><div class="ac-time">Hace 2 horas</div></div>
+            <span class="ac-badge ab-o">Revisar</span>
+          </div>
+          <div class="ac-item">
+            <span class="ac-ico">🎉</span>
+            <div class="ac-text"><p>Has alcanzado <strong>400 contactos</strong> — ¡sigue creciendo!</p><div class="ac-time">Hace 3 horas</div></div>
+            <span class="ac-badge ab-b">Logro</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   Dashboard — Solux
+   Verifica sesión via API, protege la ruta.
+   ══════════════════════════════════════════════════════════════ */
+
+async function doLogout() {
+  await AUTH.logout();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('s-overlay').classList.toggle('on');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('s-overlay').classList.remove('on');
+}
+
+/* ── Populate UI with user data ─────────────────────────────── */
+function populateUI(user) {
+  const first   = user.name.split(' ')[0];
+  const hour    = new Date().getHours();
+  const greeting = hour < 12 ? 'Buenos días' : hour < 18 ? 'Buenas tardes' : 'Buenas noches';
+
+  // Welcome
+  const welcomeEl = document.getElementById('welcome');
+  if (welcomeEl) welcomeEl.textContent = greeting + ', ' + first + ' 👋';
+
+  // Top bar
+  const topName   = document.getElementById('top-name');
+  const topAvatar = document.getElementById('top-avatar');
+  const topPlan   = document.getElementById('top-plan');
+  if (topName)   topName.textContent   = first;
+  if (topAvatar) topAvatar.textContent = user.avatar || first.charAt(0);
+  if (topPlan)   topPlan.textContent   = user.plan;
+
+  // Sidebar email
+  const sEmail = document.getElementById('sidebar-email');
+  if (sEmail) sEmail.textContent = user.email;
+
+  // Plan badge
+  const planBadge = document.getElementById('plan-badge');
+  if (planBadge) planBadge.textContent = user.plan;
+
+  // Usage limits by plan
+  const limits = { Free: { contacts: 500, msgs: 1000 }, Starter: { contacts: 5000, msgs: 99999 }, Pro: { contacts: 25000, msgs: 99999 }, Business: { contacts: 99999, msgs: 99999 } };
+  const lim    = limits[user.plan] || limits['Free'];
+  const usedC  = 423;
+  const usedM  = 781;
+  const pctC   = Math.min(Math.round(usedC / lim.contacts * 100), 100);
+  const pctM   = Math.min(Math.round(usedM / (lim.msgs === 99999 ? 1 : lim.msgs) * 100), 100);
+
+  const cLbl = document.getElementById('contacts-lbl');
+  const mLbl = document.getElementById('msgs-lbl');
+  if (cLbl) cLbl.textContent = usedC.toLocaleString() + ' / ' + (lim.contacts === 99999 ? 'Ilimitados' : lim.contacts.toLocaleString());
+  if (mLbl) mLbl.textContent = usedM.toLocaleString() + ' / ' + (lim.msgs === 99999 ? 'Ilimitados' : lim.msgs.toLocaleString());
+
+  // Animate bars
+  requestAnimationFrame(() => setTimeout(() => {
+    const cBar = document.getElementById('contacts-bar');
+    const mBar = document.getElementById('msgs-bar');
+    if (cBar) cBar.style.width = pctC + '%';
+    if (mBar) mBar.style.width = (lim.msgs === 99999 ? 1 : pctM) + '%';
+  }, 300));
+
+  // Hide upgrade box if not Free
+  if (user.plan !== 'Free') {
+    const box = document.getElementById('upgrade-box');
+    if (box) box.style.display = 'none';
+  }
+}
+
+/* ── Auth guard ─────────────────────────────────────────────── */
+async function init() {
+  const overlay = document.getElementById('loading');
+
+  const user = await AUTH.requireAuth();
+  if (!user) return; // requireAuth() ya redirigió
+
+  populateUI(user);
+
+  // Ocultar loading overlay
+  if (overlay) {
+    overlay.classList.add('hidden');
+    setTimeout(() => overlay.remove(), 400);
+  }
+}
+
+// Ejecutar al cargar
+init().catch(err => {
+  console.error('Error en dashboard init:', err);
+  window.location.href = '/login.html';
+});
+</script>
+</body>
+</html>

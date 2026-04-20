@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APP Solux — Automatiza tus conversaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+/* ── HERO ── */
+.hero {
+  padding: 100px 0 80px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -160px; left: 50%;
+  transform: translateX(-50%);
+  width: 1000px; height: 700px;
+  background: radial-gradient(ellipse at 40% 40%,
+    rgba(79,142,247,0.13) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 60%,
+    rgba(124,92,252,0.10) 0%, transparent 55%);
+  pointer-events: none;
+}
+.hero-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--pad-x);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 64px;
+}
+@media (max-width: 1024px) { .hero-inner { padding: 0 var(--pad-x-md); gap: 48px; } }
+@media (max-width: 860px)  {
+  .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 48px; }
+  .hero-cta   { justify-content: center; }
+  .hero-note  { justify-content: center; }
+  .chat-wrap  { display: flex; justify-content: center; }
+}
+
+.hero-badge   { margin-bottom: 20px; }
+.hero-heading {
+  font-size: clamp(46px, 6vw, 82px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.hero-sub {
+  font-size: 19px;
+  color: var(--text-3);
+  max-width: 480px;
+  line-height: 1.65;
+  margin-bottom: 36px;
+  font-weight: 400;
+}
+.hero-cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.hero-note {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-4);
+  flex-wrap: wrap;
+}
+.hero-note span { display: flex; align-items: center; gap: 5px; }
+.hero-note span::before { content: '✓'; color: var(--green); font-weight: 700; }
+
+/* Chat mock sizing */
+.chat-wrap { position: relative; }
+.chat-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  background: radial-gradient(ellipse at center, rgba(124,92,252,0.12) 0%, transparent 65%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+.chat-window {
+  position: relative;
+  z-index: 1;
+  max-width: 360px;
+  animation: float 4s ease-in-out infinite;
+}
+@media (max-width: 860px) { .chat-window { max-width: 340px; } }
+
+/* ── PLATFORMS BAR ── */
+.platforms-bar {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 0;
+  background: var(--white);
+}
+.platforms-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--pad-x);
+  text-align: center;
+}
+@media (max-width: 1024px) { .platforms-inner { padding: 0 var(--pad-x-md); } }
+@media (max-width: 768px)  { .platforms-inner { padding: 0 var(--pad-x-sm); } }
+.platforms-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-4);
+  margin-bottom: 24px;
+}
+.platforms-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.pitem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-4);
+  transition: color 0.2s;
+  cursor: default;
+}
+.pitem:hover { color: var(--text-2); }
+.pitem:hover .picon { transform: scale(1.08); box-shadow: var(--s-md); }
+.picon {
+  width: 52px; height: 52px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* ── STATS ── */
+.stats-band {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 640px) { .stats-band { grid-template-columns: 1fr; } }
+.stat-cell {
+  padding: 52px 32px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-cell:last-child { border-right: none; }
+.stat-big {
+  font-size: 56px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  background: var(--g-wide);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-desc { font-size: 16px; color: var(--text-3); margin-top: 8px; }
+
+/* ── HOW IT WORKS ── */
+.steps-row {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 32px;
+  margin-top: 56px;
+  position: relative;
+}
+@media (max-width: 900px) { .steps-row { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 540px) { .steps-row { grid-template-columns: 1fr; } }
+.step {
+  text-align: center;
+  position: relative;
+}
+.step-num {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--g-brand);
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 4px 16px rgba(79,142,247,0.35);
+}
+.step-line {
+  position: absolute;
+  top: 26px;
+  left: calc(50% + 28px);
+  width: calc(100% - 56px);
+  height: 2px;
+  background: linear-gradient(90deg, rgba(79,142,247,0.4), transparent);
+}
+.step:last-child .step-line { display: none; }
+@media (max-width: 900px) { .step-line { display: none; } }
+.step h4 { font-size: 17px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
+.step p  { font-size: 14px; color: var(--text-3); line-height: 1.6; }
+
+/* ── FEATURES ── */
+.feature-card h3 { font-size: 18px; font-weight: 700; margin: 16px 0 8px; letter-spacing: -0.01em; }
+.feature-card p  { font-size: 14px; color: var(--text-3); line-height: 1.65; }
+
+/* ── SPLIT FEATURE SECTION ── */
+.split-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+@media (max-width: 768px) { .split-section { grid-template-columns: 1fr; gap: 40px; } }
+.split-feature-list { display: flex; flex-direction: column; gap: 24px; margin-top: 36px; }
+.split-feature-item {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.split-feature-item h4 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.split-feature-item p  { font-size: 14px; color: var(--text-3); line-height: 1.6; }
+
+/* Mock screen */
+.mock-screen {
+  background: var(--dark-2);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: var(--s-xl);
+  border: 1px solid var(--dark-border);
+}
+.mock-topbar {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 16px;
+}
+.mock-dot { width: 10px; height: 10px; border-radius: 50%; }
+.mock-tab {
+  background: var(--dark-3);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  color: var(--dark-muted);
+  margin-top: 8px;
+  display: flex; gap: 8px; align-items: center;
+}
+.mock-node {
+  background: linear-gradient(135deg, #1a1f3a, #222845);
+  border: 1px solid rgba(79,142,247,0.3);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--dark-sub);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 10px;
+}
+.mock-node-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.mock-arrow {
+  width: 2px; height: 16px;
+  background: rgba(79,142,247,0.3);
+  margin: 0 auto 8px;
+  border-radius: 2px;
+}
+
+/* ── TESTIMONIALS ── */
+.testimonial-card { padding: 28px; }
+.testimonial-card .stars { margin-bottom: 16px; }
+.testimonial-text { font-size: 15px; line-height: 1.7; margin-bottom: 20px; color: var(--dark-sub); }
+.t-author { display: flex; align-items: center; gap: 12px; }
+.t-author .name { font-size: 14px; font-weight: 700; }
+.t-author .role { font-size: 12px; color: var(--dark-muted); }
+
+/* ── CTA BANNER ── */
+.cta-band {
+  background: var(--dark);
+  padding: 96px 0;
+  position: relative;
+  overflow: hidden;
+}
+.cta-band::before {
+  content: '';
+  position: absolute;
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  width: 800px; height: 500px;
+  background: radial-gradient(ellipse at center,
+    rgba(124,92,252,0.25) 0%, transparent 65%);
+  pointer-events: none;
+}
+.cta-band-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 var(--pad-x-sm);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.cta-band h2 {
+  font-size: clamp(34px,5vw,56px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  color: var(--dark-text);
+  margin-bottom: 16px;
+}
+.cta-band p { font-size: 19px; color: var(--dark-muted); margin-bottom: 36px; }
+.cta-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">
+      <div class="nav-logo-mark">⚡</div>
+      APP Solux
+    </a>
+    <ul class="nav-menu">
+      <li><a href="index.html" class="active">Inicio</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="contacto.html" class="btn btn-gradient">Contáctanos →</a>
+    </div>
+    <button class="nav-burger" aria-label="Menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="nav-drawer">
+  <div class="drawer-links">
+    <a href="index.html">Inicio</a>
+  </div>
+  <div class="drawer-cta">
+    <a href="contacto.html" class="btn btn-gradient btn-md btn-full">Contáctanos →</a>
+  </div>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-inner">
+
+    <!-- Left: Copy -->
+    <div>
+      <div class="hero-badge a-up-1">
+        <span class="badge"><span class="badge-dot"></span>Nuevo: Asistente Virtual</span>
+      </div>
+      <h1 class="hero-heading a-up-2">
+        Convierte cada<br>
+        <span class="gtext">conversación</span><br>
+        en una venta
+      </h1>
+      <p class="hero-sub a-up-3">
+        La plataforma líder de chat marketing para Instagram, WhatsApp, Facebook y más. Automatiza sin código, crece sin límites.
+      </p>
+      <div class="hero-cta a-up-4">
+        <a href="login.html" class="btn btn-dark btn-lg">Comenzar ahora →</a>
+      </div>
+      <div class="hero-note a-up-5">
+        <span>Deja que Solux trabaje por ti</span>
+        <span>💳 Tarjetas</span>
+        <span>🏦 Transferencias</span>
+        <span>₿ Criptomonedas</span>
+      </div>
+    </div>
+
+    <!-- Right: Chat demo -->
+    <div class="chat-wrap a-up-3">
+      <div class="chat-window chat-demo" style="max-width:360px;">
+        <div class="chat-header">
+          <div class="chat-avatar">🤖</div>
+          <div>
+            <div class="chat-name">Asistente Virtual 💎</div>
+            <div class="chat-status">● En línea</div>
+          </div>
+        </div>
+        <div class="chat-body">
+          <div class="msg msg-bot" data-msg>¡Hola! 👋 ¿En qué puedo ayudarte hoy?</div>
+          <div class="msg msg-user" data-msg>Me interesan sus planes</div>
+          <div class="msg msg-bot" data-msg>
+            ¡Genial! Tenemos el plan perfecto para tu negocio. ¿Cuántos mensajes gestionas al día?
+            <div class="quick-chips">
+              <span class="quick-chip">Menos de 1K</span>
+              <span class="quick-chip">1K – 25K</span>
+              <span class="quick-chip">Más de 25K</span>
+            </div>
+          </div>
+          <div class="msg msg-user" data-msg>Menos de 1K</div>
+          <div class="typing-indicator">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ PLATFORMS BAR ═══ -->
+<div class="platforms-bar">
+  <div class="platforms-inner">
+    <p class="platforms-label">Automatización en WhatsApp</p>
+    <div class="platforms-row">
+      <div class="pitem">
+        <div class="picon" style="background:#25d366">💬</div>
+        WhatsApp
+      </div>
+      <div class="pitem">
+        <div class="picon" style="background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);opacity:0.6;cursor:not-allowed;" title="En desarrollo">
+          <span style="opacity:0.6;">📸</span>
+        </div>
+        <span style="opacity:0.6;">Instagram <br><span style="font-size:10px;color:var(--text-4);">En desarrollo</span></span>
+      </div>
+      <div class="pitem">
+        <div class="picon" style="background:#1877f2;opacity:0.6;cursor:not-allowed;" title="En desarrollo">
+          <span style="opacity:0.6;">💙</span>
+        </div>
+        <span style="opacity:0.6;">Facebook <br><span style="font-size:10px;color:var(--text-4);">En desarrollo</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STATS ═══ -->
+<div class="stats-band bg-white">
+  <div class="stat-cell" data-reveal data-delay="0">
+    <div class="stat-big" style="background: linear-gradient(135deg, #4f8ef7, #7c5cfc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" data-count="5000" data-suffix="+">0</div>
+    <p class="stat-desc">Mensajes respondidos diariamente</p>
+  </div>
+  <div class="stat-cell" data-reveal data-delay="100">
+    <div class="stat-big" style="background: linear-gradient(135deg, #00d2a0, #4f8ef7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" data-count="1" data-suffix="">0</div>
+    <p class="stat-desc">Respuestas rápidas sin pestañear</p>
+  </div>
+  <div class="stat-cell" data-reveal data-delay="200">
+    <div class="stat-big" style="background: linear-gradient(135deg, #c850c0, #7c5cfc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;" data-count="24" data-suffix="/7">0</div>
+    <p class="stat-desc">Disponibilidad automática</p>
+  </div>
+</div>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="section bg-white">
+  <div class="container">
+    <div data-reveal>
+      <span class="eyebrow">Características</span>
+      <h2 class="t-headline" style="max-width:540px; margin-bottom:16px;">
+        Todo lo que necesitas<br>para crecer
+      </h2>
+      <p class="t-body-lg text-muted" style="max-width:520px; margin-bottom:56px;">
+        Automatiza conversaciones, captura leads y convierte seguidores en clientes — sin escribir una sola línea de código.
+      </p>
+    </div>
+    <div class="grid-3">
+      <div class="card feature-card" data-reveal data-delay="0">
+        <div class="ibox ib-blue">⚡</div>
+        <h3>Automatización de flujos</h3>
+        <p>Construye flujos de conversación con nuestro editor drag‑and‑drop. Responde al instante, las 24 horas del día.</p>
+      </div>
+      <div class="card feature-card" data-reveal data-delay="60">
+        <div class="ibox ib-purple">💎</div>
+        <h3>Asistente Virtual 💎</h3>
+        <p>Tu asistente virtual aprende de tu negocio y responde por WhatsApp con el tono y estilo que tú defines.</p>
+      </div>
+      <div class="card feature-card" data-reveal data-delay="120">
+        <div class="ibox ib-green">🎯</div>
+        <h3>Captura de leads</h3>
+        <p>Recopila emails, teléfonos y datos directamente en la conversación, sin formularios externos.</p>
+      </div>
+      <div class="card feature-card" data-reveal data-delay="0">
+        <div class="ibox ib-pink">💬</div>
+        <h3>WhatsApp 24/7</h3>
+        <p>Responde mensajes de WhatsApp automáticamente en cualquier horario, sin que tu equipo levante el teléfono.</p>
+      </div>
+      <div class="card feature-card" data-reveal data-delay="60">
+        <div class="ibox ib-orange">📊</div>
+        <h3>Analíticas en tiempo real</h3>
+        <p>Mide aperturas, clics y conversiones. Sabe exactamente qué automatización genera más resultados.</p>
+      </div>
+      <div class="card feature-card" data-reveal data-delay="120">
+        <div class="ibox ib-teal">📈</div>
+        <h3>Escala sin contratar</h3>
+        <p>Un asistente virtual atiende cientos de conversaciones simultáneas por el costo de una suscripción mensual.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SPLIT: VISUAL BUILDER ═══ -->
+<section class="section bg-light">
+  <div class="container">
+    <div class="split-section">
+      <!-- Mock screen -->
+      <div class="mock-screen" data-reveal>
+        <div class="mock-topbar">
+          <div class="mock-dot" style="background:#ff5f57"></div>
+          <div class="mock-dot" style="background:#ffbd2e"></div>
+          <div class="mock-dot" style="background:#28c840"></div>
+        </div>
+        <div style="margin-bottom:12px; font-size:12px; color:var(--dark-muted); font-weight:600;">⚡ Constructor de flujos — Solux</div>
+        <div class="mock-node"><div class="mock-node-dot" style="background:#4f8ef7"></div>💬 Trigger: Comentario en post</div>
+        <div class="mock-arrow"></div>
+        <div class="mock-node"><div class="mock-node-dot" style="background:#7c5cfc"></div>📤 Enviar DM automático</div>
+        <div class="mock-arrow"></div>
+        <div class="mock-node"><div class="mock-node-dot" style="background:#00d2a0"></div>🎯 Capturar email del usuario</div>
+        <div class="mock-arrow"></div>
+        <div class="mock-node"><div class="mock-node-dot" style="background:#c850c0"></div>🛒 Enviar oferta personalizada</div>
+        <div class="mock-tab">
+          <span style="color:#28c840">● Activo</span>
+          <span>423 conversiones este mes</span>
+        </div>
+      </div>
+      <!-- Copy -->
+      <div data-reveal data-delay="100">
+        <span class="eyebrow">Constructor visual</span>
+        <h2 class="t-headline" style="margin-bottom:16px;">
+          Sin código.<br>Sin límites.
+        </h2>
+        <p class="t-body text-muted" style="margin-bottom:32px;">
+          Nuestro editor visual drag‑and‑drop te permite construir flujos completos de conversación en minutos. Como Lego, pero para tu negocio.
+        </p>
+        <div class="split-feature-list">
+          <div class="split-feature-item">
+            <div class="ibox-sm ib-blue">⚡</div>
+            <div>
+              <h4>Flujos condicionales</h4>
+              <p>Ramifica la conversación según las respuestas del usuario. Personalización total.</p>
+            </div>
+          </div>
+          <div class="split-feature-item">
+            <div class="ibox-sm ib-purple">📋</div>
+            <div>
+              <h4>Plantillas listas para usar</h4>
+              <p>Cientos de flujos pre‑construidos para e‑commerce, coaches, restaurantes y más.</p>
+            </div>
+          </div>
+          <div class="split-feature-item">
+            <div class="ibox-sm ib-green">🔗</div>
+            <div>
+              <h4>Webhooks y APIs</h4>
+              <p>Conecta con cualquier sistema externo usando nuestro sistema de webhooks.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="section bg-white" id="como-funciona">
+  <div class="container">
+    <div class="text-center" data-reveal>
+      <span class="eyebrow">Cómo funciona</span>
+      <h2 class="t-headline" style="margin-bottom:56px;">
+        Personalizado para tu negocio,<br>funcionando para siempre
+      </h2>
+    </div>
+    <div class="steps-row">
+      <div class="step" data-reveal data-delay="0">
+        <div class="step-num">1</div>
+        <div class="step-line"></div>
+        <h4>Conecta tu cuenta</h4>
+        <p>Vincula Instagram, WhatsApp o Facebook en un clic. Sin APIs complicadas.</p>
+      </div>
+      <div class="step" data-reveal data-delay="80">
+        <div class="step-num">2</div>
+        <div class="step-line"></div>
+        <h4>Elige una plantilla</h4>
+        <p>Cientos de flujos listos: captación de leads, ventas, soporte y más.</p>
+      </div>
+      <div class="step" data-reveal data-delay="160">
+        <div class="step-num">3</div>
+        <div class="step-line"></div>
+        <h4>Personaliza y publica</h4>
+        <p>Adapta el mensaje a tu marca y activa la automatización al instante.</p>
+      </div>
+      <div class="step" data-reveal data-delay="240">
+        <div class="step-num">4</div>
+        <h4>Mide y optimiza</h4>
+        <p>Revisa métricas en tiempo real y mejora tus resultados continuamente.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section class="section bg-dark">
+  <div class="container">
+    <div class="text-center" data-reveal style="margin-bottom:56px;">
+      <span class="eyebrow white">Testimonios</span>
+      <h2 class="t-headline" style="color:var(--dark-text);">
+        Amado por más de<br>1 millón de negocios
+      </h2>
+    </div>
+    <div class="grid-3">
+      <div class="card card-dark" data-reveal data-delay="0">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"Pasamos de responder 300 DMs al día manualmente a automatizar el 90%. Las ventas crecieron 3x en 2 meses."</p>
+        <div class="t-author">
+          <div class="avatar" style="background:linear-gradient(135deg,#4f8ef7,#7c5cfc)">M</div>
+          <div>
+            <div class="name">María González</div>
+            <div class="role">Fundadora · TiendaModa</div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-dark" data-reveal data-delay="80">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"El asistente virtual captura leads mientras duermo. Es como tener un vendedor trabajando las 24 horas sin costo adicional."</p>
+        <div class="t-author">
+          <div class="avatar" style="background:linear-gradient(135deg,#00d2a0,#4f8ef7)">C</div>
+          <div>
+            <div class="name">Carlos Ruiz</div>
+            <div class="role">Coach de negocios</div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-dark" data-reveal data-delay="160">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"Increíblemente fácil de configurar. En 20 minutos ya tenía mi primer flujo activo respondiendo en WhatsApp."</p>
+        <div class="t-author">
+          <div class="avatar" style="background:linear-gradient(135deg,#c850c0,#7c5cfc)">A</div>
+          <div>
+            <div class="name">Ana Martínez</div>
+            <div class="role">Directora · AgenciaDigital</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA BAND ═══ -->
+<div class="cta-band">
+  <div class="cta-band-inner">
+    <h2 data-reveal>Automatiza tu WhatsApp<br>con Solux</h2>
+    <p data-reveal data-delay="80">Asistente virtual disponible 24/7. Sin complicaciones. Solo resultados.</p>
+    <div class="cta-actions" data-reveal data-delay="160">
+      <a href="login.html" class="btn btn-gradient btn-lg">Comenzar ahora →</a>
+      <a href="planes.html" class="btn btn-ghost-dark btn-lg">Ver precios →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="nav-logo" href="index.html">
+          <div class="nav-logo-mark">⚡</div>
+          APP Solux
+        </a>
+        <p><strong>Sobre Nosotros:</strong> Somos una empresa líder, hecha para facilitar la comunicación. Estamos en crecimiento.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Navegación</h5>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="terminos.html">Términos y condiciones</a></li>
+          <li><a href="privacidad.html">Política de privacidad</a></li>
+          <li><a href="privacidad.html">Tratamiento de datos</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Contacto</h5>
+        <ul>
+          <li><a href="contacto.html">Contáctanos →</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Solux. Todos los derechos reservados. · Al usar nuestros servicios aceptas los <a href="#" style="color:inherit;text-decoration:underline;">Términos y condiciones</a>.</span>
+      <div class="social-row">
+        <a class="social-icon" href="#" aria-label="Instagram">📸</a>
+        <a class="social-icon" href="#" aria-label="Twitter">🐦</a>
+        <a class="social-icon" href="#" aria-label="LinkedIn">💼</a>
+        <a class="social-icon" href="#" aria-label="YouTube">▶️</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APP Solux — Precios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+/* ── HERO ── */
+.pricing-hero {
+  padding: 80px 0 56px;
+  text-align: center;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.pricing-hero::before {
+  content: '';
+  position: absolute;
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  width: 700px; height: 500px;
+  background: radial-gradient(ellipse,rgba(124,92,252,0.10) 0%, transparent 60%);
+  pointer-events: none;
+}
+.pricing-hero h1 {
+  font-size: clamp(38px,5vw,68px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  margin-bottom: 16px;
+}
+.pricing-hero p {
+  font-size: 19px;
+  color: var(--text-3);
+  max-width: 520px;
+  margin: 0 auto 12px;
+  line-height: 1.65;
+}
+.iva-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,210,160,0.10);
+  border: 1px solid rgba(0,210,160,0.25);
+  color: #0d7a5e;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 100px;
+  margin-top: 4px;
+}
+
+/* ── PRICING CARDS ── */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-bottom: 16px;
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (max-width: 640px) { .pricing-grid { grid-template-columns: 1fr; max-width: 420px; } }
+
+.pricing-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 36px 28px 32px;
+  position: relative;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.pricing-card:hover { transform: translateY(-5px); box-shadow: var(--s-lg); }
+.pricing-card.popular {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue), var(--s-md);
+  background: linear-gradient(150deg,#f5f8ff,#fff);
+}
+.popular-badge {
+  position: absolute;
+  top: -14px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--g-brand);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 16px;
+  border-radius: 100px;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+
+.plan-name {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  margin-bottom: 16px;
+}
+.plan-name.pro { color: var(--blue); }
+.plan-price {
+  display: flex;
+  align-items: flex-start;
+  gap: 1px;
+  margin-bottom: 2px;
+}
+.plan-currency {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 10px;
+  line-height: 1;
+}
+.plan-amount {
+  font-size: 60px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text);
+}
+.plan-period {
+  font-size: 14px;
+  color: var(--text-4);
+  margin-bottom: 6px;
+}
+.plan-iva {
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+.plan-desc {
+  font-size: 14px;
+  color: var(--text-3);
+  line-height: 1.6;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.plan-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 32px;
+}
+.plan-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.plan-features li::before {
+  content: '✓';
+  color: var(--green);
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ── IVA BREAKDOWN ── */
+.iva-breakdown {
+  background: rgba(0,210,160,0.06);
+  border: 1px solid rgba(0,210,160,0.18);
+  border-radius: 14px;
+  padding: 20px 24px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-3);
+  margin-top: 32px;
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.iva-breakdown strong { color: var(--text); }
+.iva-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+@media (max-width: 600px) { .iva-grid { grid-template-columns: 1fr; } }
+.iva-col { background: rgba(0,210,160,0.08); border-radius: 10px; padding: 14px; }
+.iva-col .iva-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+}
+.iva-col .iva-row.total {
+  border-top: 1px solid rgba(0,210,160,0.3);
+  margin-top: 6px;
+  padding-top: 8px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ── PAYMENT METHODS ── */
+.payment-section {
+  border-radius: 24px;
+  padding: 40px 44px;
+  text-align: center;
+  margin-top: 40px;
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+  position: relative;
+  overflow: hidden;
+}
+.payment-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(79,142,247,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 50%, rgba(124,92,252,0.18) 0%, transparent 55%);
+  pointer-events: none;
+}
+.payment-section h3 {
+  font-size: 22px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em;
+  color: white; position: relative; z-index: 1;
+}
+.payment-section p  {
+  font-size: 14px; color: rgba(255,255,255,0.6); margin-bottom: 32px;
+  position: relative; z-index: 1;
+}
+.payment-methods {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+.payment-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border-radius: 20px;
+  padding: 24px 32px;
+  font-size: 15px;
+  font-weight: 700;
+  min-width: 150px;
+  transition: transform 0.22s, box-shadow 0.22s;
+  cursor: default;
+}
+.payment-item:hover { transform: translateY(-4px); }
+.payment-item .pm-icon { font-size: 36px; }
+.payment-item small { font-size: 11px; font-weight: 400; opacity: 0.75; }
+.pm-cards  { background: linear-gradient(135deg, #1a6cf7, #0e42c5); color: white; box-shadow: 0 8px 24px rgba(26,108,247,0.4); }
+.pm-bank   { background: linear-gradient(135deg, #00b894, #00795f); color: white; box-shadow: 0 8px 24px rgba(0,184,148,0.4); }
+.pm-crypto { background: linear-gradient(135deg, #f7a825, #e55c00); color: white; box-shadow: 0 8px 24px rgba(247,168,37,0.4); }
+
+/* ── SAVINGS SECTION ── */
+.savings-section {
+  background: var(--dark);
+  border-radius: 28px;
+  padding: 56px 52px;
+  position: relative;
+  overflow: hidden;
+  margin-top: 56px;
+}
+@media (max-width: 640px) { .savings-section { padding: 40px 24px; border-radius: 20px; } }
+.savings-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(79,142,247,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 50%, rgba(124,92,252,0.18) 0%, transparent 55%);
+  pointer-events: none;
+}
+.savings-inner { position: relative; z-index: 1; }
+.savings-section h2 {
+  font-size: clamp(26px,3.5vw,42px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--dark-text);
+  margin-bottom: 8px;
+}
+.savings-section .savings-sub {
+  font-size: 16px;
+  color: var(--dark-muted);
+  margin-bottom: 40px;
+}
+.savings-vs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 20px;
+  align-items: center;
+}
+@media (max-width: 720px) { .savings-vs { grid-template-columns: 1fr; } .vs-divider { display: none; } }
+.savings-box {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 28px 24px;
+}
+.savings-box.highlight {
+  background: linear-gradient(135deg, rgba(79,142,247,0.15), rgba(124,92,252,0.12));
+  border-color: rgba(79,142,247,0.4);
+}
+.savings-box-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--dark-muted);
+  margin-bottom: 14px;
+}
+.savings-box-label.good { color: #4f8ef7; }
+.savings-box h4 { font-size: 17px; font-weight: 700; color: var(--dark-text); margin-bottom: 16px; }
+.savings-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--dark-sub);
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.savings-line:last-child { border-bottom: none; }
+.savings-line .amount { font-weight: 600; }
+.savings-line .amount.red   { color: #ff6b6b; }
+.savings-line .amount.green { color: var(--green); }
+.vs-divider {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--dark-muted);
+  text-align: center;
+}
+.savings-result {
+  margin-top: 28px;
+  background: rgba(0,210,160,0.12);
+  border: 1px solid rgba(0,210,160,0.3);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.savings-result .sr-icon { font-size: 28px; flex-shrink: 0; }
+.savings-result p { font-size: 14px; color: var(--dark-sub); line-height: 1.6; margin: 0; }
+.savings-result strong { color: var(--green); }
+
+/* ── TRUST BADGES ── */
+.trust-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  padding: 40px 0 8px;
+}
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.trust-icon {
+  width: 34px; height: 34px;
+  background: var(--bg-alt);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+/* ── COMPARE TABLE ── */
+.compare-section h2 {
+  font-size: clamp(28px,3.5vw,40px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+.compare-section > p { font-size: 16px; color: var(--text-3); margin-bottom: 36px; }
+
+/* ── FAQ ── */
+.faq-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 72px;
+}
+@media (max-width: 768px) { .faq-grid { grid-template-columns: 1fr; } }
+
+/* ── FINAL CTA ── */
+.pricing-cta {
+  background: var(--dark);
+  border-radius: 28px;
+  padding: 72px 60px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+@media (max-width: 640px) { .pricing-cta { padding: 48px 28px; border-radius: 20px; } }
+.pricing-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 25% 50%, rgba(79,142,247,0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 50%, rgba(124,92,252,0.22) 0%, transparent 55%);
+  pointer-events: none;
+}
+.pricing-cta h2 {
+  font-size: clamp(28px,4vw,48px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--dark-text);
+  margin-bottom: 12px;
+  position: relative; z-index: 1;
+}
+.pricing-cta p {
+  font-size: 18px;
+  color: var(--dark-muted);
+  margin-bottom: 32px;
+  position: relative; z-index: 1;
+}
+.cta-actions {
+  display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+
+/* ── SLIDER STYLES ── */
+input[type="range"]#employeeSlider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(79,142,247,0.3) 0%, rgba(79,142,247,0.3) 100%);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]#employeeSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f8ef7, #7c5cfc);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(79,142,247,0.4);
+  border: 2px solid rgba(255,255,255,0.2);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+input[type="range"]#employeeSlider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(79,142,247,0.6);
+}
+input[type="range"]#employeeSlider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f8ef7, #7c5cfc);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(79,142,247,0.4);
+  border: 2px solid rgba(255,255,255,0.2);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+input[type="range"]#employeeSlider::-moz-range-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(79,142,247,0.6);
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">
+      <div class="nav-logo-mark">⚡</div>
+      APP Solux
+    </a>
+    <ul class="nav-menu">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="soluciones.html">Soluciones</a></li>
+      <li><a href="planes.html" class="active">Precios</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="contacto.html" class="btn btn-gradient">Contáctanos →</a>
+    </div>
+    <button class="nav-burger" aria-label="Menú"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="nav-drawer">
+  <div class="drawer-links">
+    <a href="index.html">Inicio</a>
+    <a href="soluciones.html">Soluciones</a>
+    <a href="planes.html">Precios</a>
+  </div>
+  <div class="drawer-cta">
+    <a href="contacto.html" class="btn btn-gradient btn-md btn-full">Contáctanos →</a>
+  </div>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<div class="pricing-hero">
+  <div class="container" style="position:relative;z-index:1;">
+    <div class="a-up-1">
+      <span class="badge"><span class="badge-dot"></span>Precios para Ecuador y Latinoamérica</span>
+    </div>
+    <h1 class="a-up-2">
+      El plan perfecto<br>
+      <span class="gtext">para tu negocio</span>
+    </h1>
+    <p class="a-up-3">
+      Asistente Virtual en WhatsApp disponible 24/7.<br>
+      Precios en dólares americanos (USD).
+    </p>
+    <div class="a-up-4">
+      <span class="iva-note">🇪🇨 IVA 15% incluido en todos los planes — Ecuador</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRICING SECTION ═══ -->
+<section class="section bg-light">
+  <div class="container">
+
+    <!-- Cards -->
+    <div class="pricing-grid" data-reveal>
+
+      <!-- BASE -->
+      <div class="pricing-card">
+        <div class="plan-name">Base</div>
+        <div class="plan-price">
+          <span class="plan-currency">$</span>
+          <span class="plan-amount">480</span>
+        </div>
+        <div class="plan-period">por mes · facturación mensual</div>
+        <div class="plan-iva">IVA 15% incluido · $417.39 + $62.61</div>
+        <p class="plan-desc">Para negocios que quieren automatizar WhatsApp con un asistente virtual que trabaja por ellos todos los días.</p>
+        <ul class="plan-features">
+          <li>Asistente Virtual 💎 en WhatsApp</li>
+          <li>Hasta 1,000 conversaciones/mes</li>
+          <li>Flujos de ventas y soporte</li>
+          <li>Respuestas automáticas 24/7</li>
+          <li>Captura de leads y datos</li>
+          <li>Reportes mensuales</li>
+          <li>Soporte por email y WhatsApp</li>
+        </ul>
+        <a href="https://chat.appsolux.com" class="btn btn-ghost btn-md btn-full">Prueba ahora nuestro demo →</a>
+      </div>
+
+      <!-- ILIMITADO (popular) -->
+      <div class="pricing-card popular">
+        <div class="popular-badge">Más completo</div>
+        <div class="plan-name pro">Ilimitado</div>
+        <div class="plan-price">
+          <span class="plan-currency">$</span>
+          <span class="plan-amount">1,000</span>
+        </div>
+        <div class="plan-period">por mes · facturación mensual</div>
+        <div class="plan-iva">IVA 15% incluido · $869.57 + $130.43</div>
+        <p class="plan-desc">Para empresas que necesitan escala total, sin restricciones de conversaciones ni de funcionalidades.</p>
+        <ul class="plan-features">
+          <li><strong>Todo lo del plan Base</strong></li>
+          <li>Conversaciones ilimitadas</li>
+          <li>Múltiples líneas de WhatsApp</li>
+          <li>Asistente personalizado con tu catálogo</li>
+          <li>Integración CRM avanzada</li>
+          <li>Sub‑cuentas de equipo</li>
+          <li>Account manager dedicado</li>
+          <li>SLA 99.9% garantizado</li>
+          <li>Onboarding personalizado</li>
+        </ul>
+        <a href="https://chat.appsolux.com" class="btn btn-gradient btn-md btn-full">Prueba ahora nuestro demo →</a>
+      </div>
+    </div>
+
+    <!-- IVA Breakdown -->
+    <div class="iva-breakdown" data-reveal>
+      <strong>📋 ¿Cómo se calcula el IVA?</strong> — Ecuador aplica el <strong>15% de IVA</strong> (vigente desde abril 2024) a servicios digitales. Todos los precios mostrados ya incluyen el impuesto.
+      <div class="iva-grid">
+        <div class="iva-col">
+          <strong>Plan Base</strong>
+          <div class="iva-row"><span>Precio base (sin IVA)</span><span>$417.39</span></div>
+          <div class="iva-row"><span>IVA 15%</span><span>$62.61</span></div>
+          <div class="iva-row total"><span>Total a pagar</span><span>$480.00 / mes</span></div>
+        </div>
+        <div class="iva-col">
+          <strong>Plan Ilimitado</strong>
+          <div class="iva-row"><span>Precio base (sin IVA)</span><span>$869.57</span></div>
+          <div class="iva-row"><span>IVA 15%</span><span>$130.43</span></div>
+          <div class="iva-row total"><span>Total a pagar</span><span>$1,000.00 / mes</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trust badges -->
+    <div class="trust-row" data-reveal>
+      <div class="trust-item"><div class="trust-icon">🔒</div>Pago seguro</div>
+      <div class="trust-item"><div class="trust-icon">↩️</div>Cancela en cualquier momento</div>
+      <div class="trust-item"><div class="trust-icon">💳</div>Tarjetas de crédito/débito</div>
+      <div class="trust-item"><div class="trust-icon">🏦</div>Transferencia bancaria</div>
+      <div class="trust-item"><div class="trust-icon">₿</div>Criptomonedas</div>
+      <div class="trust-item"><div class="trust-icon">🇪🇨</div>Soporte en español</div>
+      <div class="trust-item"><div class="trust-icon">🧾</div>Factura con IVA</div>
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="payment-section" data-reveal>
+      <h3>Métodos de pago aceptados</h3>
+      <p>Elige la forma de pago que mejor se adapte a tu negocio. Todas las transacciones son seguras.</p>
+      <div class="payment-methods">
+        <div class="payment-item pm-cards">
+          <span class="pm-icon">💳</span>
+          <span>Tarjetas</span>
+          <small>Visa · Mastercard · Amex</small>
+        </div>
+        <div class="payment-item pm-bank">
+          <span class="pm-icon">🏦</span>
+          <span>Transferencia</span>
+          <small>Depósito bancario</small>
+        </div>
+        <div class="payment-item pm-crypto">
+          <span class="pm-icon">₿</span>
+          <span>Criptomonedas</span>
+          <small>BTC · USDT · ETH</small>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ CUÁNTO AHORRAS EN PERSONAL ═══ -->
+<section class="section bg-white">
+  <div class="container">
+    <div class="text-center" data-reveal style="margin-bottom:48px;">
+      <span class="eyebrow">Retorno de inversión</span>
+      <h2 class="t-headline">¿Cuánto ahorras<br>en personal?</h2>
+      <p class="t-body text-muted" style="max-width:520px;margin:0 auto;">
+        Compara el costo real de contratar una persona para responder mensajes vs. tener un Asistente Virtual Solux 24/7.
+      </p>
+    </div>
+
+    <div class="savings-section" data-reveal>
+      <div class="savings-inner">
+        <h2>Ejemplo real — Ecuador 2026</h2>
+        <p class="savings-sub">Una persona respondiendo 250 mensajes/día · 8 horas laborables · Salario básico unificado</p>
+
+        <!-- Cálculo: 1,000 conversaciones × 8 msgs/conv = 8,000 mensajes/mes
+             Una persona: 250 msgs/día × 22 días = 5,500 msgs/mes
+             Personas necesarias: 8,000 / 5,500 = ~1.5 → mínimo 2 personas -->
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px 20px;margin-bottom:28px;font-size:13px;color:var(--dark-muted);line-height:1.7;">
+          <strong style="color:var(--dark-text);">¿Cómo se calcula?</strong><br>
+          El Plan Base maneja <strong style="color:#4f8ef7;">1,000 conversaciones/mes</strong>. Cada conversación de WhatsApp tiene en promedio 8 mensajes de ida y vuelta = <strong style="color:#4f8ef7;">8,000 mensajes/mes</strong>.
+          Una persona responde 250 mensajes/día × 22 días hábiles = <strong style="color:#4f8ef7;">5,500 mensajes/mes</strong>.
+          Para cubrir 8,000 mensajes necesitas: 8,000 ÷ 5,500 = 1.45 → <strong style="color:#ff6b6b;">mínimo 2 personas</strong> (y aún solo en horario laboral).
+        </div>
+
+        <!-- Employee Slider -->
+        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:28px 24px;margin-bottom:28px;">
+          <div style="margin-bottom:20px;">
+            <label style="font-size:14px;font-weight:600;color:var(--dark-text);display:block;margin-bottom:8px;">Ajusta el número de empleados</label>
+            <div style="display:flex;align-items:center;gap:16px;">
+              <input type="range" id="employeeSlider" min="1" max="10" value="2" style="flex:1;height:6px;border-radius:3px;background:rgba(79,142,247,0.3);outline:none;-webkit-appearance:slider-thumb;cursor:pointer;" />
+              <div style="background:rgba(79,142,247,0.2);border-radius:12px;padding:8px 16px;min-width:80px;text-align:center;font-weight:700;font-size:16px;color:#4f8ef7;" id="employeeCount">2</div>
+            </div>
+            <div style="font-size:11px;color:var(--dark-muted);margin-top:10px;">Mueve el slider para recalcular el costo de personal</div>
+          </div>
+        </div>
+
+        <div class="savings-vs">
+          <!-- Personas -->
+          <div class="savings-box">
+            <div class="savings-box-label" id="employeeLabel">👥 2 empleados de soporte</div>
+            <h4>Lo que necesitas con personal</h4>
+            <div style="font-size:12px;color:var(--dark-muted);margin-bottom:12px;line-height:1.5;" id="costPerPersonText">Costo por persona × 2 (SBU Ecuador $482)</div>
+            <div class="savings-line"><span id="salaryLabel">Salario básico × 2</span><span class="amount red" id="salaryCost">$964/mes</span></div>
+            <div class="savings-line"><span id="iessLabel">IESS patronal 12.15% × 2</span><span class="amount red" id="iessCost">$117.15/mes</span></div>
+            <div class="savings-line"><span id="dec3Label">Décimo tercero × 2</span><span class="amount red" id="dec3Cost">$80.33/mes</span></div>
+            <div class="savings-line"><span id="dec4Label">Décimo cuarto × 2</span><span class="amount red" id="dec4Cost">$80.33/mes</span></div>
+            <div class="savings-line"><span id="vacLabel">Vacaciones × 2</span><span class="amount red" id="vacCost">$40.17/mes</span></div>
+            <div class="savings-line" style="border-top:1px solid rgba(255,255,255,0.15);margin-top:6px;padding-top:8px;font-weight:700;color:var(--dark-text);"><span>Costo real total</span><span class="amount red" id="totalStaffCost">~$1,282/mes</span></div>
+            <div style="margin-top:12px;font-size:12px;color:var(--dark-muted);line-height:1.7;">
+              🕗 Solo 8 horas al día (horario laboral)<br>
+              📅 Libres fines de semana y feriados<br>
+              😓 250 mensajes por persona/día<br>
+              📵 Sin cobertura nocturna<br>
+              🔄 Riesgo de rotación y reemplazos
+            </div>
+          </div>
+
+          <div class="vs-divider">VS</div>
+
+          <!-- Solux -->
+          <div class="savings-box highlight">
+            <div class="savings-box-label good">⚡ APP Solux — Asistente Virtual</div>
+            <h4>Plan Base</h4>
+            <div style="font-size:12px;color:var(--dark-muted);margin-bottom:12px;line-height:1.5;">Todo incluido, sin sorpresas</div>
+            <div class="savings-line"><span>Suscripción mensual (IVA inc.)</span><span class="amount green">$480/mes</span></div>
+            <div class="savings-line"><span>IESS patronal</span><span class="amount green">$0</span></div>
+            <div class="savings-line"><span>Décimos y beneficios</span><span class="amount green">$0</span></div>
+            <div class="savings-line"><span>Vacaciones</span><span class="amount green">$0</span></div>
+            <div class="savings-line"><span>Horas extra / nocturnas</span><span class="amount green">$0</span></div>
+            <div class="savings-line" style="border-top:1px solid rgba(79,142,247,0.3);margin-top:6px;padding-top:8px;font-weight:700;color:var(--dark-text);"><span>Costo real total</span><span class="amount green">$480/mes</span></div>
+            <div style="margin-top:12px;font-size:12px;color:var(--dark-muted);line-height:1.7;">
+              ⏰ Disponible 24 horas al día<br>
+              📅 Los 365 días del año, sin feriados<br>
+              💬 1,000 conversaciones/mes (8,000 msgs)<br>
+              🚀 Respuesta instantánea siempre<br>
+              ✅ Sin rotación, sin reemplazos
+            </div>
+          </div>
+        </div>
+
+        <div class="savings-result">
+          <span class="sr-icon">💰</span>
+          <p>
+            Con APP Solux Plan Base tu empresa <strong id="monthlySavings">ahorra $802/mes</strong> frente a contratar el personal equivalente. Además obtienes cobertura <strong>3 veces mayor</strong> (24/7 vs 8h/día). <strong id="yearlySavings">En un año el ahorro supera los $9,624 USD</strong> — sin contar feriados, renuncias, capacitaciones ni reemplazos.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COMPARE TABLE ═══ -->
+<section class="section bg-light">
+  <div class="container">
+    <div class="compare-section" data-reveal>
+      <h2>Comparar planes</h2>
+      <p>Una visión completa de lo que incluye cada plan. Precios con IVA 15% incluido.</p>
+      <div style="overflow-x:auto;">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:50%;text-align:left;">Característica</th>
+              <th>Base<br><small style="font-weight:400;color:var(--text-4);">$480/mes</small></th>
+              <th style="color:var(--blue);">Ilimitado<br><small style="font-weight:400;">$1,000/mes</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="section-row"><td colspan="3">WhatsApp y mensajería</td></tr>
+            <tr><td>Asistente Virtual en WhatsApp</td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>Conversaciones por mes</td><td>5,000</td><td>Ilimitadas</td></tr>
+            <tr><td>Líneas de WhatsApp</td><td>1</td><td>Múltiples</td></tr>
+            <tr><td>Disponibilidad</td><td>24/7</td><td>24/7</td></tr>
+
+            <tr class="section-row"><td colspan="3">Automatización</td></tr>
+            <tr><td>Flujos de conversación</td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>Respuestas automáticas</td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>Asistente personalizado con catálogo</td><td><span class="x">—</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>Flujos condicionales avanzados</td><td>Básicos</td><td>Avanzados</td></tr>
+
+            <tr class="section-row"><td colspan="3">Leads y datos</td></tr>
+            <tr><td>Captura de leads en chat</td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>CRM integrado</td><td>Básico</td><td>Avanzado</td></tr>
+            <tr><td>Segmentación de contactos</td><td><span class="x">—</span></td><td><span class="chk">✓</span></td></tr>
+
+            <tr class="section-row"><td colspan="3">Equipo y gestión</td></tr>
+            <tr><td>Sub‑cuentas de equipo</td><td><span class="x">—</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>Onboarding personalizado</td><td><span class="x">—</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>Account manager dedicado</td><td><span class="x">—</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>SLA 99.9% garantizado</td><td><span class="x">—</span></td><td><span class="chk">✓</span></td></tr>
+
+            <tr class="section-row"><td colspan="3">Soporte y facturación</td></tr>
+            <tr><td>Soporte por email</td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>Soporte por WhatsApp</td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>Soporte prioritario 24/7</td><td><span class="x">—</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>Factura electrónica con IVA</td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td></tr>
+            <tr><td>Tarjetas, transferencias y cripto</td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section class="section bg-white">
+  <div class="container">
+    <div class="text-center" data-reveal style="margin-bottom:56px;">
+      <span class="eyebrow">Preguntas frecuentes</span>
+      <h2 class="t-headline">Resolvemos tus dudas</h2>
+    </div>
+    <div class="faq-grid">
+      <div>
+        <div class="faq-item">
+          <div class="faq-q">¿Los precios incluyen el IVA? <span class="faq-icon">+</span></div>
+          <div class="faq-a"><p class="faq-a-inner">Sí. Todos los precios mostrados en Solux incluyen el IVA del 15% vigente en Ecuador (desde abril 2024). No hay sorpresas en tu factura. Emitimos factura electrónica con el desglose completo del impuesto.</p></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">¿Qué métodos de pago aceptan? <span class="faq-icon">+</span></div>
+          <div class="faq-a"><p class="faq-a-inner">Aceptamos tarjetas de crédito y débito (Visa, Mastercard, American Express), transferencias bancarias y criptomonedas (Bitcoin, USDT, ETH). Para coordinar el método de pago que prefieras contáctanos directamente.</p></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">¿Puedo cancelar en cualquier momento? <span class="faq-icon">+</span></div>
+          <div class="faq-a"><p class="faq-a-inner">Sí. Sin contratos de permanencia obligatoria. Si cancelas tu plan mensual, el acceso se mantiene activo hasta el final del período ya pagado.</p></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">¿Qué pasa con mis datos si cancelo? <span class="faq-icon">+</span></div>
+          <div class="faq-a"><p class="faq-a-inner">Solux gestiona los datos de tu empresa de forma confidencial y conforme a la Ley Orgánica de Protección de Datos Personales (LOPDP) de Ecuador. Al cancelar, puedes solicitar la exportación o eliminación de tus datos en un plazo de 30 días.</p></div>
+        </div>
+      </div>
+      <div>
+        <div class="faq-item">
+          <div class="faq-q">¿Cuánto tiempo toma la implementación? <span class="faq-icon">+</span></div>
+          <div class="faq-a"><p class="faq-a-inner">La implementación base puede estar activa en 48 a 72 horas hábiles. Para el plan Ilimitado con asistente personalizado y CRM, el proceso de onboarding toma entre 5 y 10 días hábiles con acompañamiento de nuestro equipo.</p></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">¿Solux cumple con la normativa de Ecuador? <span class="faq-icon">+</span></div>
+          <div class="faq-a"><p class="faq-a-inner">Sí. Solux cumple con la Ley Orgánica de Protección de Datos Personales (LOPDP) de Ecuador. Los datos de tu empresa y de tus clientes se almacenan con cifrado en tránsito y en reposo. Nos reservamos el derecho de analizar datos de uso de manera agregada y anónima para mejorar el servicio.</p></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">¿Tienen soporte en Ecuador? <span class="faq-icon">+</span></div>
+          <div class="faq-a"><p class="faq-a-inner">Sí. Nuestro equipo de soporte en español está disponible de lunes a viernes de 8:00 a 20:00 ECT. El plan Ilimitado incluye soporte prioritario 24/7 con respuesta garantizada en menos de 2 horas.</p></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">¿Puedo cambiar de plan en cualquier momento? <span class="faq-icon">+</span></div>
+          <div class="faq-a"><p class="faq-a-inner">Sí. Puedes actualizar del plan Base al plan Ilimitado en cualquier momento. El cambio se aplica en el siguiente ciclo de facturación o de inmediato según la urgencia de tu negocio.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section class="section-sm">
+  <div class="container">
+    <div class="pricing-cta" data-reveal>
+      <h2>¿Listo para automatizar<br>tu WhatsApp?</h2>
+      <p>Contáctanos y te ayudamos a elegir el plan ideal para tu empresa.</p>
+      <div class="cta-actions">
+        <a href="https://chat.appsolux.com" class="btn btn-gradient btn-lg">Comenzar ahora →</a>
+        <a href="mailto:hola@solux.com" class="btn btn-ghost-dark btn-lg">Hablar con ventas</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="nav-logo" href="index.html"><div class="nav-logo-mark">⚡</div>APP Solux</a>
+        <p><strong>Sobre Nosotros:</strong> Somos una empresa líder, hecha para facilitar la comunicación. Estamos en crecimiento.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Navegación</h5>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="soluciones.html">Soluciones</a></li>
+          <li><a href="planes.html">Precios</a></li>
+          <li><a href="login.html">Acceder</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="terminos.html">Términos y condiciones</a></li>
+          <li><a href="privacidad.html">Política de privacidad</a></li>
+          <li><a href="privacidad.html">Tratamiento de datos</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Contacto</h5>
+        <ul>
+          <li><a href="contacto.html">Contáctanos →</a></li>
+        </ul>
+        <div style="margin-top:16px;font-size:12px;color:var(--dark-muted);line-height:1.6;">
+          💳 Tarjetas · 🏦 Transferencias · ₿ Criptomonedas
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Solux. Todos los derechos reservados. · Precios con IVA 15% incluido (Ecuador)</span>
+      <div class="social-row">
+        <a class="social-icon" href="#" aria-label="Instagram">📸</a>
+        <a class="social-icon" href="#" aria-label="Twitter">🐦</a>
+        <a class="social-icon" href="#" aria-label="LinkedIn">💼</a>
+        <a class="social-icon" href="#" aria-label="YouTube">▶️</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script src="js/auth.js"></script>
+<script>
+// Constantes
+const SBU = 482; // Salario Básico Unificado Ecuador 2026
+const IESS_RATE = 0.1215; // 12.15% IESS patronal
+const SOLUX_PLAN_BASE = 480; // Precio Plan Base
+const MONTHS_PER_YEAR = 12;
+
+function formatCurrency(value) {
+  return '$' + value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function calculatePersonnelCost(employees) {
+  // Salario básico
+  const salaryBasic = SBU * employees;
+  
+  // IESS patronal (12.15%)
+  const iess = salaryBasic * IESS_RATE;
+  
+  // Décimo tercero (aguinaldo) - 1/12 del salario anual
+  const dec3 = (salaryBasic / MONTHS_PER_YEAR);
+  
+  // Décimo cuarto (SBU para todos) - se distribuye como 1/12 del SBU por mes
+  const dec4 = (SBU / MONTHS_PER_YEAR) * employees;
+  
+  // Vacaciones (1/12 del salario anual)
+  const vacations = (salaryBasic / MONTHS_PER_YEAR);
+  
+  const total = salaryBasic + iess + dec3 + dec4 + vacations;
+  
+  return {
+    salary: salaryBasic,
+    iess: iess,
+    dec3: dec3,
+    dec4: dec4,
+    vacations: vacations,
+    total: total
+  };
+}
+
+function updateCalculations(employees) {
+  const costs = calculatePersonnelCost(employees);
+  const soluxCost = SOLUX_PLAN_BASE;
+  const savingsMonthly = costs.total - soluxCost;
+  const savingsYearly = savingsMonthly * MONTHS_PER_YEAR;
+  
+  // Actualizar etiqueta
+  document.getElementById('employeeLabel').textContent = `👥 ${employees} empleado${employees > 1 ? 's' : ''} de soporte`;
+  
+  // Actualizar texto de costo por persona
+  const pluralPerson = employees > 1 ? 's' : '';
+  document.getElementById('costPerPersonText').textContent = `Costo por persona × ${employees} (SBU Ecuador $${SBU})`;
+  
+  // Actualizar líneas de salario
+  document.getElementById('salaryLabel').textContent = `Salario básico × ${employees}`;
+  document.getElementById('salaryCost').textContent = formatCurrency(costs.salary) + '/mes';
+  
+  // IESS
+  document.getElementById('iessLabel').textContent = `IESS patronal 12.15% × ${employees}`;
+  document.getElementById('iessCost').textContent = formatCurrency(costs.iess) + '/mes';
+  
+  // Décimo tercero
+  document.getElementById('dec3Label').textContent = `Décimo tercero × ${employees}`;
+  document.getElementById('dec3Cost').textContent = formatCurrency(costs.dec3) + '/mes';
+  
+  // Décimo cuarto
+  document.getElementById('dec4Label').textContent = `Décimo cuarto × ${employees}`;
+  document.getElementById('dec4Cost').textContent = formatCurrency(costs.dec4) + '/mes';
+  
+  // Vacaciones
+  document.getElementById('vacLabel').textContent = `Vacaciones × ${employees}`;
+  document.getElementById('vacCost').textContent = formatCurrency(costs.vacations) + '/mes';
+  
+  // Total
+  document.getElementById('totalStaffCost').textContent = '~' + formatCurrency(costs.total) + '/mes';
+  
+  // Actualizar resultado de ahorro
+  document.getElementById('monthlySavings').textContent = `ahorra ${formatCurrency(savingsMonthly)}/mes frente a contratar al personal equivalente (${formatCurrency(costs.total)} − ${formatCurrency(soluxCost)})`;
+  document.getElementById('yearlySavings').textContent = `En un año el ahorro supera los ${formatCurrency(savingsYearly)} USD`;
+}
+
+// Event listener para el slider
+document.getElementById('employeeSlider').addEventListener('input', function(e) {
+  const employees = parseInt(e.target.value);
+  document.getElementById('employeeCount').textContent = employees;
+  updateCalculations(employees);
+});
+
+// Inicializar con 2 empleados
+updateCalculations(2);
+</script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APP Solux — Contáctanos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.contact-page {
+  min-height: calc(100vh - 60px);
+  background: var(--bg-alt);
+  padding: 64px 0 80px;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 48px;
+  align-items: start;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 var(--pad-x-sm);
+}
+@media (max-width: 780px) {
+  .contact-grid { grid-template-columns: 1fr; gap: 32px; }
+}
+
+/* ── LEFT PANEL ── */
+.contact-info { display: flex; flex-direction: column; gap: 28px; }
+.contact-info h1 {
+  font-size: clamp(34px,4.5vw,52px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  margin-bottom: 4px;
+}
+.contact-info p {
+  font-size: 17px;
+  color: var(--text-3);
+  line-height: 1.65;
+}
+
+/* WhatsApp CTA */
+.wa-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #25d366;
+  color: white;
+  border-radius: 18px;
+  padding: 20px 24px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 16px;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  box-shadow: 0 6px 24px rgba(37,211,102,0.35);
+}
+.wa-btn:hover {
+  background: #1ebe5d;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 32px rgba(37,211,102,0.45);
+  color: white;
+}
+.wa-icon {
+  width: 50px; height: 50px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+.wa-text .wa-title { font-size: 16px; font-weight: 800; }
+.wa-text .wa-sub   { font-size: 12px; font-weight: 500; opacity: 0.85; margin-top: 2px; }
+
+/* Info cards */
+.info-cards { display: flex; flex-direction: column; gap: 12px; }
+.info-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.info-card .ic-icon {
+  width: 40px; height: 40px;
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.info-card strong { display: block; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+
+/* ── RIGHT PANEL: FORM ── */
+.contact-form-box {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 36px 32px;
+  box-shadow: var(--s-md);
+}
+.contact-form-box h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+.contact-form-box .cf-sub {
+  font-size: 14px;
+  color: var(--text-3);
+  margin-bottom: 28px;
+}
+.cf-fields { display: flex; flex-direction: column; gap: 18px; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 480px) { .form-row-2 { grid-template-columns: 1fr; } }
+
+.btn-submit-cf {
+  width: 100%;
+  padding: 15px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  background: var(--g-brand);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.btn-submit-cf:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-submit-cf:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Success state */
+.cf-success {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 0;
+  text-align: center;
+}
+.cf-success .s-circle {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: rgba(0,210,160,0.10);
+  border: 2px solid var(--green);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+}
+.cf-success h3 { font-size: 22px; font-weight: 800; margin: 0; }
+.cf-success p  { font-size: 15px; color: var(--text-3); margin: 0; }
+
+/* ── OR divider ── */
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 4px;
+  font-size: 13px;
+  color: var(--text-4);
+  font-weight: 500;
+}
+.or-divider::before, .or-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">
+      <div class="nav-logo-mark">⚡</div>
+      APP Solux
+    </a>
+    <ul class="nav-menu">
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="soluciones.html">Soluciones</a></li>
+      <li><a href="planes.html">Precios</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="contacto.html" class="btn btn-gradient active">Contáctanos →</a>
+    </div>
+    <button class="nav-burger" aria-label="Menú"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="nav-drawer">
+  <div class="drawer-links">
+    <a href="index.html">Inicio</a>
+    <a href="soluciones.html">Soluciones</a>
+    <a href="planes.html">Precios</a>
+  </div>
+  <div class="drawer-cta">
+    <a href="contacto.html" class="btn btn-gradient btn-md btn-full">Contáctanos →</a>
+  </div>
+</div>
+
+<!-- ═══ CONTACT PAGE ═══ -->
+<div class="contact-page">
+  <div class="contact-grid">
+
+    <!-- ── LEFT: Info ── -->
+    <div class="contact-info a-up-1">
+      <div>
+        <span class="eyebrow">Contacto</span>
+        <h1>Hablemos de<br><span class="gtext">tu negocio</span></h1>
+        <p>Cuéntanos qué necesitas y te hacemos una propuesta personalizada para tu empresa en menos de 24 horas.</p>
+      </div>
+
+      <a href="https://wa.me/593999999999?text=Hola%2C%20quiero%20información%20sobre%20APP%20Solux"
+         target="_blank" rel="noopener" class="wa-btn">
+        <div class="wa-icon">💬</div>
+        <div class="wa-text">
+          <div class="wa-title">Escríbenos por WhatsApp</div>
+          <div class="wa-sub">Respuesta inmediata · Atención personalizada</div>
+        </div>
+        <span style="margin-left:auto;font-size:20px;">→</span>
+      </a>
+
+      <div class="info-cards">
+        <div class="info-card">
+          <div class="ic-icon" style="background:rgba(79,142,247,0.10);">⏰</div>
+          <div>
+            <strong>Tiempo de respuesta</strong>
+            Respondemos en menos de 24 horas hábiles
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon" style="background:rgba(0,210,160,0.10);">🇪🇨</div>
+          <div>
+            <strong>Cobertura</strong>
+            Ecuador y Latinoamérica · Soporte en español
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon" style="background:rgba(124,92,252,0.10);">💎</div>
+          <div>
+            <strong>Propuesta personalizada</strong>
+            Adaptamos el asistente a tu industria y marca
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RIGHT: Form ── -->
+    <div class="contact-form-box a-up-2">
+      <h2>Cuéntanos sobre tu empresa</h2>
+      <p class="cf-sub">Completa el formulario y nos ponemos en contacto contigo.</p>
+
+      <div id="cf-form">
+        <div class="cf-fields">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="cf-nombre">Nombre *</label>
+              <input id="cf-nombre" type="text" class="form-input" placeholder="María" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cf-apellido">Apellido *</label>
+              <input id="cf-apellido" type="text" class="form-input" placeholder="García" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cf-empresa">Empresa *</label>
+            <input id="cf-empresa" type="text" class="form-input" placeholder="Nombre de tu empresa" required>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="cf-email">Email *</label>
+              <input id="cf-email" type="email" class="form-input" placeholder="tu@empresa.com" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cf-tel">WhatsApp</label>
+              <input id="cf-tel" type="tel" class="form-input" placeholder="+593 99 999 9999">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cf-industria">Industria</label>
+            <select id="cf-industria" class="form-input" style="background:var(--white);">
+              <option value="">Selecciona tu industria</option>
+              <option>E-commerce / Tienda online</option>
+              <option>Restaurante / Delivery</option>
+              <option>Servicios profesionales</option>
+              <option>Salud y bienestar</option>
+              <option>Inmobiliaria</option>
+              <option>Agencia de marketing</option>
+              <option>Educación / Coaching</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cf-msg">¿Qué necesitas? *</label>
+            <textarea id="cf-msg" class="form-input" rows="4"
+              placeholder="Cuéntanos qué tipo de mensajes manejas actualmente y qué quieres automatizar..."
+              style="resize:vertical;min-height:100px;" required></textarea>
+          </div>
+          <div id="cf-alert" class="auth-alert" role="alert" style="display:none;"></div>
+          <button class="btn-submit-cf" id="cf-btn" onclick="submitForm()">
+            <span id="cf-btn-txt">Enviar solicitud →</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cf-success" id="cf-success">
+        <div class="s-circle">✓</div>
+        <h3>¡Solicitud enviada!</h3>
+        <p>Nos pondremos en contacto contigo<br>en menos de 24 horas hábiles.</p>
+        <a href="index.html" class="btn btn-ghost btn-md" style="margin-top:8px;">Volver al inicio</a>
+      </div>
+
+      <div class="or-divider">o contáctanos directamente</div>
+      <a href="https://wa.me/593999999999?text=Hola%2C%20quiero%20información%20sobre%20APP%20Solux"
+         target="_blank" rel="noopener"
+         class="btn btn-md btn-full"
+         style="background:#25d366;color:white;font-weight:700;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;text-decoration:none;transition:background 0.2s;">
+        💬 Abrir WhatsApp ahora
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="nav-logo" href="index.html">
+          <div class="nav-logo-mark">⚡</div>APP Solux
+        </a>
+        <p><strong>Sobre Nosotros:</strong> Somos una empresa líder, hecha para facilitar la comunicación. Estamos en crecimiento.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="terminos.html">Términos y condiciones</a></li>
+          <li><a href="privacidad.html">Política de privacidad</a></li>
+          <li><a href="privacidad.html">Tratamiento de datos</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Contacto</h5>
+        <ul>
+          <li><a href="contacto.html">Contáctanos →</a></li>
+        </ul>
+        <div style="margin-top:16px;font-size:12px;color:var(--dark-muted);line-height:1.6;">
+          💳 Tarjetas · 🏦 Transferencias · ₿ Criptomonedas
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 APP Solux. Todos los derechos reservados.</span>
+      <div class="social-row">
+        <a class="social-icon" href="#" aria-label="Instagram">📸</a>
+        <a class="social-icon" href="#" aria-label="LinkedIn">💼</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+function submitForm() {
+  const nombre   = document.getElementById('cf-nombre').value.trim();
+  const apellido = document.getElementById('cf-apellido').value.trim();
+  const empresa  = document.getElementById('cf-empresa').value.trim();
+  const email    = document.getElementById('cf-email').value.trim();
+  const msg      = document.getElementById('cf-msg').value.trim();
+  const alertEl  = document.getElementById('cf-alert');
+
+  alertEl.style.display = 'none';
+
+  if (!nombre || !apellido) {
+    alertEl.className = 'auth-alert show error';
+    alertEl.textContent = 'Por favor ingresa tu nombre y apellido.';
+    alertEl.style.display = 'flex';
+    return;
+  }
+  if (!empresa) {
+    alertEl.className = 'auth-alert show error';
+    alertEl.textContent = 'Por favor ingresa el nombre de tu empresa.';
+    alertEl.style.display = 'flex';
+    return;
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    alertEl.className = 'auth-alert show error';
+    alertEl.textContent = 'Por favor ingresa un email válido.';
+    alertEl.style.display = 'flex';
+    return;
+  }
+  if (!msg) {
+    alertEl.className = 'auth-alert show error';
+    alertEl.textContent = 'Por favor cuéntanos qué necesitas.';
+    alertEl.style.display = 'flex';
+    return;
+  }
+
+  const btn = document.getElementById('cf-btn');
+  const txt = document.getElementById('cf-btn-txt');
+  btn.disabled = true;
+  txt.innerHTML = '<span class="spinner" style="width:17px;height:17px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;display:inline-block;"></span>';
+
+  // Simulate form submission (connect to backend or EmailJS/Formspree in production)
+  setTimeout(() => {
+    document.getElementById('cf-form').style.display = 'none';
+    const success = document.getElementById('cf-success');
+    success.style.display = 'flex';
+  }, 1400);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') submitForm();
+});
+</script>
+</body>
+</html>
